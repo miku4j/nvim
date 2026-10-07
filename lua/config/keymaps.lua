@@ -16,3 +16,7 @@ end, { desc = "Go to next hunk" })
 
 -- copy current buffer
 vim.keymap.set("n", "<leader>bc", "ggyG''", { desc = "Copy current buffer" })
+
+vim.keymap.set("n", "<leader>yp", function()
+  vim.fn.setreg("+", vim.fn.expand("%:p") .. ":" .. vim.fn.line("."))
+end, { desc = "Copy absolute file path and line number" })
