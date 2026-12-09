@@ -18,7 +18,7 @@ return {
 			"vimdoc",
 			"diff",
 		},
-		auto_install = true,
+		auto_install = false,
 		highlight = true,
 		nerdfont = true,
 	},

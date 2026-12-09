@@ -26,7 +26,7 @@ end
 
 function M.format(opts)
 	opts = opts or {}
-	require("conform").format(vim.tbl_extend("force", { async = false, lsp_fallback = true }, opts))
+	require("conform").format(vim.tbl_extend("force", { async = true, lsp_fallback = true }, opts))
 end
 
 function M.bufdelete()
