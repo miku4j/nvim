@@ -70,6 +70,13 @@ return {
 			desc = "Symbols",
 		},
 		{
+			"<leader>fS",
+			function()
+				require("telescope.builtin").lsp_dynamic_workspace_symbols()
+			end,
+			desc = "Symbols",
+		},
+		{
 			"<leader>fR",
 			function()
 				require("telescope.builtin").resume()
