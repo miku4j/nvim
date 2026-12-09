@@ -39,7 +39,7 @@ return {
 				icon = "▎",
 				style = "icon",
 			},
-			buffer_close_icon = "",
+			buffer_close_icon = "×",
 			modified_icon = "●",
 			separator_style = "thin",
 			always_show_bufferline = true,
