@@ -9,6 +9,7 @@ return {
 				return vim.fn.executable("make") == 1
 			end,
 		},
+		"nvim-telescope/telescope-project.nvim",
 	},
 	cmd = "Telescope",
 	keys = {
@@ -18,6 +19,13 @@ return {
 				require("telescope.builtin").find_files()
 			end,
 			desc = "Find Files",
+		},
+		{
+			"<leader>fp",
+			function()
+				require("telescope").extensions.project.project()
+			end,
+			desc = "Switch Project",
 		},
 		{
 			"<leader>fg",
@@ -149,9 +157,22 @@ return {
 				["ui-select"] = {
 					require("telescope.themes").get_dropdown({}),
 				},
+				project = {
+					base_dirs = {
+						{ path = "~/repo", max_depth = 3 },
+						{ path = "~/.config/nvim", max_depth = 3 },
+					},
+					cd_scope = { "global" },
+					on_project_selected = function(prompt_bufnr)
+						local entry = require("telescope.actions.state").get_selected_entry(prompt_bufnr)
+						require("telescope.actions").close(prompt_bufnr)
+						vim.api.nvim_set_current_dir(entry.value)
+					end,
+				},
 			},
 		})
 
 		pcall(telescope.load_extension, "fzf")
+		pcall(telescope.load_extension, "project")
 	end,
 }
