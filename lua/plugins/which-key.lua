@@ -8,6 +8,8 @@ return {
 			{ "<leader>c", group = "Code" },
 			{ "<leader>f", group = "Find" },
 			{ "<leader>g", group = "Git" },
+			{ "<leader>l", group = "Codex" },
+			{ "<leader>ld", group = "Diagnostics" },
 			{ "<leader>s", group = "Search" },
 			{ "<leader>u", group = "UI/Utils" },
 			{ "<leader>w", group = "Window" },

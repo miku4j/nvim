@@ -97,9 +97,6 @@ map({ "n", "x", "o" }, "<A-l>", same_indent_jump("next"), { desc = "Same Indent 
 map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
 map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
 
--- Lazy
-map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
-
 -- New file
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
 
@@ -173,12 +170,17 @@ map("n", "<leader>gG", function()
 	H.lazygit_toggle()
 end, { desc = "Lazygit (cwd)" })
 
--- pi
-map({ "n", "t" }, "<M-p>", function()
-	H.pi_toggle()
-end, { desc = "Toggle pi" })
-map("n", "<leader>pf", H.pi_file, { desc = "pi: Send File" })
-map("x", "<leader>ps", H.pi_selection, { desc = "pi: Send Selection" })
+-- Codex
+map({ "n", "t" }, "<leader>ll", H.codex_toggle, { desc = "Toggle Codex" })
+map("n", "<leader>ls", H.codex_line, { desc = "Codex: Add Line Reference" })
+map("x", "<leader>ls", H.codex_selection, { desc = "Codex: Add Selection Range" })
+map("n", "<leader>lds", H.codex_diagnostic, { desc = "Codex: Add Diagnostic Under Cursor" })
+map("n", "<leader>ldd", function()
+	H.codex_diagnostics(false)
+end, { desc = "Codex: Add Buffer Diagnostics" })
+map("n", "<leader>ldD", function()
+	H.codex_diagnostics(true)
+end, { desc = "Codex: Add All Diagnostics" })
 
 -- Telescope git mappings
 map("n", "<leader>gb", function()

@@ -102,46 +102,117 @@ vim.api.nvim_create_autocmd("User", {
 })
 
 function M.lazygit_toggle(cwd)
-	term("lazygit", "lazygit", "float"):toggle(cwd)
+	local t = term("lazygit", "lazygit", "float")
+	t.dir = cwd or M.git_root()
+	t:toggle()
 end
 
-function M.pi_toggle(cwd)
-	term("pi", "pi", "tab"):toggle(cwd or M.git_root())
+function M.codex_toggle(cwd)
+	local t = term("codex", "codex", "vertical")
+	t.dir = cwd or M.git_root()
+	t:toggle(40)
 end
 
--- Send raw keystrokes into pi's running prompt without submitting it.
-function M.pi_send(text)
-	local t = term("pi", "pi", "tab")
+local function codex_send(text)
+	local t = term("codex", "codex", "vertical")
 	if not t:is_open() then
-		t:open()
+		t.dir = M.git_root()
+		t:toggle(40)
 	end
-	if not t.job_id then
-		return
+	if t.job_id then
+		vim.fn.chansend(t.job_id, text .. " ")
+		t:focus()
 	end
-	t:focus()
-	vim.fn.chansend(t.job_id, text)
 end
 
-function M.pi_file()
-	local path = vim.api.nvim_buf_get_name(0)
+local function codex_path(buf)
+	local path = vim.api.nvim_buf_get_name(buf)
 	if path == "" then
-		return
+		return nil
 	end
-	M.pi_send("@" .. path .. " ")
+	local relative = vim.fs.relpath(M.root(buf), path)
+	if relative and not relative:match("^%.%.[/\\]") then
+		return relative
+	end
+	return path
 end
 
-function M.pi_selection()
-	local start = vim.fn.getpos("v")
-	local finish = vim.fn.getpos(".")
-	local srow = math.min(start[2], finish[2])
-	local erow = math.max(start[2], finish[2])
-	if srow == 0 then
+function M.codex_line()
+	local path = codex_path(0)
+	if path then
+		codex_send(path .. ":" .. vim.fn.line("."))
+	end
+end
+
+function M.codex_selection()
+	local start = vim.fn.getpos("v")[2]
+	local finish = vim.fn.getpos(".")[2]
+	local path = codex_path(0)
+	if path and start > 0 and finish > 0 then
+		codex_send(path .. ":" .. math.min(start, finish) .. "-" .. math.max(start, finish))
+	end
+end
+
+local function format_diagnostic(path, diagnostic)
+	local severity = vim.diagnostic.severity[diagnostic.severity] or "INFO"
+	local message = diagnostic.message:gsub("%s+", " ")
+	return string.format("%s:%d [%s] %s", path, diagnostic.lnum + 1, severity, message)
+end
+
+local function diagnostic_context(buf)
+	local path = codex_path(buf)
+	if not path then
+		return {}
+	end
+	local lines = {}
+	for _, diagnostic in ipairs(vim.diagnostic.get(buf)) do
+		lines[#lines + 1] = format_diagnostic(path, diagnostic)
+	end
+	return lines
+end
+
+function M.codex_diagnostic()
+	local line = vim.fn.line(".") - 1
+	local col = vim.fn.col(".") - 1
+	local diagnostics = vim.diagnostic.get(0, { lnum = line })
+	if #diagnostics == 0 then
 		return
 	end
-	local lines = vim.api.nvim_buf_get_lines(0, srow - 1, erow, false)
-	local tmp = vim.fn.tempname() .. ".md"
-	vim.fn.writefile(lines, tmp)
-	M.pi_send("@" .. tmp .. " ")
+	local selected = diagnostics[1]
+	local distance = math.huge
+	for _, diagnostic in ipairs(diagnostics) do
+		local start_col = diagnostic.col or 0
+		local end_col = diagnostic.end_col or start_col
+		if col >= start_col and col <= end_col then
+			selected = diagnostic
+			break
+		end
+		local current_distance = math.abs(col - start_col)
+		if current_distance < distance then
+			selected = diagnostic
+			distance = current_distance
+		end
+	end
+	local path = codex_path(0)
+	if path then
+		codex_send("Diagnostic: " .. format_diagnostic(path, selected))
+	end
+end
+
+function M.codex_diagnostics(all_buffers)
+	local lines = {}
+	if all_buffers then
+		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+			if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
+				vim.list_extend(lines, diagnostic_context(buf))
+			end
+		end
+	else
+		lines = diagnostic_context(0)
+	end
+	if #lines > 0 then
+		codex_send("Diagnostics: " .. table.concat(lines, " | "))
+	end
 end
 
 function M.git_browse()
