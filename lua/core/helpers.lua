@@ -107,17 +107,19 @@ function M.lazygit_toggle(cwd)
 	t:toggle()
 end
 
+local codex_width = 50
+
 function M.codex_toggle(cwd)
 	local t = term("codex", "codex", "vertical")
 	t.dir = cwd or M.git_root()
-	t:toggle(40)
+	t:toggle(codex_width)
 end
 
 local function codex_send(text)
 	local t = term("codex", "codex", "vertical")
 	if not t:is_open() then
 		t.dir = M.git_root()
-		t:toggle(40)
+		t:toggle(codex_width)
 	end
 	if t.job_id then
 		vim.fn.chansend(t.job_id, text .. " ")
