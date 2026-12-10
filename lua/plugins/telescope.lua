@@ -35,6 +35,26 @@ return {
 			desc = "Live Grep",
 		},
 		{
+			"<leader>fw",
+			function()
+				local mode = vim.fn.mode()
+				local search = vim.fn.expand("<cword>")
+				if mode ~= "n" then
+					local selection = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
+					search = table.concat(selection, "\n")
+					vim.cmd.normal({ args = { "\27" }, bang = true })
+				end
+				if search ~= "" then
+					require("telescope.builtin").grep_string({
+						search = search,
+						additional_args = { "--multiline" },
+					})
+				end
+			end,
+			mode = { "n", "x" },
+			desc = "Grep Word or Selection",
+		},
+		{
 			"<leader>fb",
 			function()
 				require("telescope.builtin").buffers()
