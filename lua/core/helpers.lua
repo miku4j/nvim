@@ -84,6 +84,12 @@ local function term(name, cmd, direction)
 			cmd = cmd,
 			direction = direction,
 			float_opts = { border = "curved" },
+			on_create = name == "codex" and function(terminal)
+				vim.keymap.set("t", "<C-h>", [[<C-\><C-n><C-w>h]], {
+					buffer = terminal.bufnr,
+					desc = "Go to Left Window",
+				})
+			end or nil,
 		})
 	end
 	return terms[name]
